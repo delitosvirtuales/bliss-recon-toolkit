@@ -1,0 +1,7 @@
+# Cambios
+
+## 2.1.0
+- Aviso claro cuando hay una actualización.
+- Muestra el progreso de descarga y los archivos o commits que cambiaron.
+- Antes de continuar podés leer estas notas.
+- Arreglo para DNS en Termux.
