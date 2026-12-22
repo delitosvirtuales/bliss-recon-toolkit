@@ -35,6 +35,7 @@ def header(cfg, version):
     else:
         print(f"\n╔{'═' * 38}╗\n║{'BLISS  ·  recon toolkit ' + version:^38}║\n╚{'═' * 38}╝")
     print("Usa esto solo en sistemas propios o con autorizacion.")
+    print("*** Prueba de actualizacion OK ***")
 
 
 def menu(tools):
