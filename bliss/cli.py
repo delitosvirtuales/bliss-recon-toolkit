@@ -75,8 +75,13 @@ def export(target, sections, fmt=None, send=None):
         path = report.save(target, sections, fmt or cfg["formato_reporte"], cfg["carpeta_reportes"])
     except OSError as e:
         print(f"[!] No se pudo guardar el reporte: {e}")
+        print("[i] Solucion: en Termux ejecuta termux-setup-storage, o cambia carpeta_reportes en Ajustes.")
         return
     print(f"[OK] Reporte guardado en {path}")
+    if "com.termux" in str(path):
+        print(f"[i] Para abrirlo: termux-open '{path}'")
+        if "/storage/" not in str(path):
+            print("[i] Para verlo en Descargas: python main.py config carpeta_reportes ~/storage/downloads")
     if send is None:
         send = cfg["discord_envio"] == "siempre"
         if cfg["discord_envio"] == "preguntar" and cfg["discord_webhook"] and sys.stdin.isatty():

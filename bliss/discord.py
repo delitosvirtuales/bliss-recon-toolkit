@@ -25,9 +25,15 @@ def send(webhook, path, target):
     except requests.RequestException as e:
         # No se imprime e: incluiria la URL secreta del webhook
         print(f"[!] No se pudo conectar con Discord ({type(e).__name__}).")
+        print("[i] Solucion: revisa tu internet y volve a intentar.")
         return False
     if r.status_code not in (200, 204):
         print(f"[!] Discord rechazo el envio (status {r.status_code}).")
+        tips = {401: "el webhook ya no es valido: crea otro y guardalo en Ajustes.",
+                404: "el webhook fue borrado: crea otro y guardalo en Ajustes.",
+                413: "el archivo es muy grande: genera un reporte mas chico.",
+                429: "demasiados envios: espera un minuto."}
+        print(f"[i] Solucion: {tips.get(r.status_code, 'proba de nuevo en unos minutos.')}")
         return False
     print("[OK] Reporte enviado a Discord.")
     return True

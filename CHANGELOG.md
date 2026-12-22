@@ -1,5 +1,8 @@
 # Cambios
 
+## 2.3.0
+- Reportes rediseñados y soluciones para errores.
+
 ## 2.2.0
 - Menú nuevo con logo y colores.
 

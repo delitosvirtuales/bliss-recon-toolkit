@@ -8,7 +8,7 @@ from unittest import mock
 
 os.environ["BLISS_HOME"] = tempfile.mkdtemp()
 
-from bliss import cli, common, config, discord, extras, report  # noqa: E402
+from bliss import cli, common, config, discord, extras, hints, report, severity  # noqa: E402
 
 HOOK = "https://discord.com/api/webhooks/123/abc-DEF_1"
 
@@ -39,7 +39,14 @@ class Tests(unittest.TestCase):
             path = report.save("../../x y", sections, fmt, tempfile.mkdtemp())
             self.assertNotIn("/", path.name)
             self.assertGreater(path.stat().st_size, 50)
-        self.assertTrue(report.to_pdf("hola").startswith(b"%PDF"))
+        self.assertTrue(report.to_pdf("a.test", sections).startswith(b"%PDF"))
+
+    def test_severity_and_hints(self):
+        self.assertEqual(severity.level("[!] CRITICO: permite credenciales"), "critico")
+        self.assertEqual(severity.level("[FALTA] X-Frame-Options"), "aviso")
+        self.assertEqual(severity.level("[OK] bien"), "ok")
+        self.assertTrue(hints.hints_for("[!] NoResolverConfiguration: x"))
+        self.assertFalse(hints.hints_for("[OK] todo bien"))
 
     def test_discord_send(self):
         path = Path(tempfile.mkdtemp()) / "r.md"

@@ -8,6 +8,10 @@ import sys
 import textwrap
 from pathlib import Path
 
+from .hints import hints_for
+from .pdf import to_pdf
+from .severity import LABELS, findings, level
+
 
 class _Tee(io.TextIOBase):
     def __init__(self, real):
@@ -30,53 +34,36 @@ def run_captured(func, *args, **kwargs):
             func(*args, **kwargs)
         except Exception as e:  # un modulo roto no debe cortar el resto
             print(f"[!] El modulo fallo: {type(e).__name__}: {e}")
+        for hint in hints_for(tee.buf.getvalue()):
+            print(f"[i] Solucion: {hint}")
     # Saca codigos de control que un servidor remoto pudiera colar
     return re.sub(r"\x1b\[[0-9;]*m|[\x00-\x08\x0b-\x1f\x7f]", "", tee.buf.getvalue()).strip()
 
 
+LOGO_URL = "https://raw.githubusercontent.com/delitosvirtuales/bliss-recon-toolkit/main/banner.png"
+ICONS = {"critico": "🔴", "aviso": "🟠", "ok": "🟢"}
+
+
 def to_markdown(target, sections):
-    out = [f"# Reporte Bliss: {target}", "",
-           f"Generado: {datetime.datetime.now():%Y-%m-%d %H:%M}"]
+    found = findings(sections)
+    out = [f"![Bliss Recon Toolkit]({LOGO_URL})", "",
+           f"# 🛡️ Reporte Bliss: `{target.replace('`', '')}`", "",
+           f"**Generado:** {datetime.datetime.now():%Y-%m-%d %H:%M}", "",
+           "## Resumen", "", "| Nivel | Cantidad |", "|---|---|"]
+    out += [f"| {ICONS[k]} {LABELS[k]} | {sum(f[0] == k for f in found)} |" for k in ICONS]
+    for kind in ("critico", "aviso"):
+        items = [f for f in found if f[0] == kind]
+        if items:
+            out += ["", f"## {ICONS[kind]} {LABELS[kind]}", ""]
+            # entre comillas invertidas: el texto remoto no se interpreta
+            out += [f"- **{title}:** `{line.replace('`', '')}`" for _, title, line in items]
     for title, text in sections:
         fence = "```"
         while fence in text:  # el contenido remoto no puede romper el bloque
             fence += "`"
         out += ["", f"## {title}", "", f"{fence}text", text, fence]
+    out += ["", "---", "*Generado con Bliss Recon Toolkit. Solo para sistemas propios o autorizados.*"]
     return "\n".join(out) + "\n"
-
-
-def to_pdf(text):
-    """PDF minimo (Courier, A4) sin dependencias externas."""
-    lines = []
-    for line in text.splitlines():
-        lines += textwrap.wrap(line, 90, replace_whitespace=False,
-                               drop_whitespace=False) or [""]
-    pages = [lines[i:i + 64] for i in range(0, len(lines), 64)] or [[""]]
-
-    def esc(s):
-        s = s.encode("cp1252", "replace").decode("latin-1")
-        return s.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")
-
-    n = len(pages)
-    kids = " ".join(f"{4 + 2 * i} 0 R" for i in range(n))
-    objs = ["<< /Type /Catalog /Pages 2 0 R >>",
-            f"<< /Type /Pages /Kids [{kids}] /Count {n} >>",
-            "<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>"]
-    for i, page in enumerate(pages):
-        body = "BT /F1 9 Tf 12 TL 50 800 Td " + " ".join(f"({esc(l)}) Tj T*" for l in page) + " ET"
-        objs.append(f"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] "
-                    f"/Resources << /Font << /F1 3 0 R >> >> /Contents {5 + 2 * i} 0 R >>")
-        objs.append(f"<< /Length {len(body.encode('latin-1'))} >>\nstream\n{body}\nendstream")
-    pdf = bytearray(b"%PDF-1.4\n")
-    offsets = []
-    for num, obj in enumerate(objs, 1):
-        offsets.append(len(pdf))
-        pdf += f"{num} 0 obj\n{obj}\nendobj\n".encode("latin-1")
-    xref = len(pdf)
-    pdf += f"xref\n0 {len(objs) + 1}\n0000000000 65535 f \n".encode()
-    pdf += "".join(f"{o:010d} 00000 n \n" for o in offsets).encode()
-    pdf += f"trailer\n<< /Size {len(objs) + 1} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n".encode()
-    return bytes(pdf)
 
 
 def save(target, sections, fmt, folder):
@@ -85,12 +72,17 @@ def save(target, sections, fmt, folder):
     safe = re.sub(r"[^A-Za-z0-9.-]+", "_", target).strip("._")[:60] or "reporte"
     path = folder / f"{safe}_{datetime.datetime.now():%Y%m%d_%H%M%S_%f}.{fmt}"
     if fmt == "pdf":
-        path.write_bytes(to_pdf(to_markdown(target, sections)))
+        path.write_bytes(to_pdf(target, sections))
     elif fmt == "json":
+        found = findings(sections)
         path.write_text(json.dumps({
+            "herramienta": "Bliss Recon Toolkit",
             "objetivo": target,
             "fecha": datetime.datetime.now().isoformat(timespec="seconds"),
-            "resultados": [{"modulo": t, "salida": s.splitlines()} for t, s in sections],
+            "resumen": {k: sum(f[0] == k for f in found) for k in ICONS},
+            "resultados": [{"modulo": t, "salida": [
+                {"nivel": level(line), "texto": line} for line in s.splitlines()]}
+                for t, s in sections],
         }, indent=2, ensure_ascii=False), encoding="utf-8")
     else:
         path.write_text(to_markdown(target, sections), encoding="utf-8")
