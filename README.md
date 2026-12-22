@@ -1,3 +1,7 @@
+![Bliss Recon Toolkit](banner.png)
+
+![Bliss Recon Toolkit](banner.png)
+
 # 🛡️ Bliss Recon Toolkit
 
 Reconocimiento y **auditoría defensiva** desde la consola. No solo muestra datos: te dice qué cambió y cómo arreglarlo.
