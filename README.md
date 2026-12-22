@@ -1,128 +1,79 @@
-# 🛡️ Recon Toolkit
+# 🛡️ Bliss Recon Toolkit
 
-Una herramienta de **reconocimiento (OSINT) y auditoría básica de seguridad** desarrollada en Python. Reúne múltiples módulos para obtener información sobre dominios, direcciones IP y aplicaciones web desde una única interfaz de consola.
+Reconocimiento y **auditoría defensiva** desde la consola. No solo muestra datos: te dice qué cambió y cómo arreglarlo.
 
-> ⚠️ **Aviso:** Esta herramienta está diseñada exclusivamente para fines educativos, de investigación y auditorías autorizadas. Utilízala únicamente sobre sistemas propios o con permiso explícito.
-
----
-
-## ✨ Características
-
-El toolkit incluye los siguientes módulos:
-
-| # | Módulo |
-|---|---------|
-| 1 | 🌍 Geolocalización de IP |
-| 2 | 📄 Consulta WHOIS de dominios |
-| 3 | 🌐 DNS Lookup (Dominio → IP) |
-| 4 | 🌎 Obtener IP pública |
-| 5 | 🔎 Fuzzing de subdominios |
-| 6 | 🚪 Escaneo de puertos comunes |
-| 7 | 📡 Obtención de headers HTTP (Banner Grab) |
-| 8 | 🔐 Información del certificado SSL |
-| 9 | 🔄 Reverse DNS (IP → Hostname) |
-| 10 | 📂 Fuzzing de directorios web |
-| 11 | 📋 Consulta completa de registros DNS |
-| 12 | 🛡️ Auditoría de Security Headers |
-| 13 | ⚙️ Métodos HTTP permitidos |
-| 14 | 🖥️ Fingerprinting de tecnologías |
-| 15 | 🤖 Recon mediante robots.txt y sitemap.xml |
-| 16 | 🐞 Búsqueda de CVEs |
-| 17 | 🔑 Identificación de hashes |
-| 18 | 🌐 Consulta a Shodan InternetDB |
-| 19 | 🏢 ASN y Organización de una IP |
-| 20 | 🔀 Verificación de configuración CORS |
-| 21 | 🍪 Auditoría de Cookies |
-| 22 | ☁️ Detección de WAF/CDN |
-| 23 | 🕰️ URLs históricas mediante Wayback Machine |
-| 24 | 📜 Extracción de endpoints JavaScript |
-| 25 | 📍 Traceroute |
-
----
+> ⚠️ Usalo únicamente en sistemas propios o con autorización explícita.
 
 ## 🚀 Instalación
-
-Clona el repositorio:
 
 ```bash
 git clone https://github.com/delitosvirtuales/bliss-recon-toolkit.git
 cd bliss-recon-toolkit
-```
-
-Instala las dependencias:
-
-```bash
 pip install -r requirements.txt
-```
-
-Ejecuta la herramienta:
-
-```bash
 python main.py
 ```
 
----
+Requiere Python 3.9 o superior. Funciona en Linux y Termux.
 
-## 📷 Menú principal
+## ✨ Lo que lo diferencia
 
-```text
---- MODULOS ---
+| Comando | Qué responde |
+|---|---|
+| `changes` | ¿Qué cambió en mi dominio desde la última revisión? |
+| `fix` | ¿Qué líneas de Nginx/Apache agrego para los headers que faltan? |
+| `spoof` | ¿Pueden mandar mails falsos con mi dominio? |
+| `thirdparty` | ¿Qué terceros se enteran de cada visita? |
+| `lookalike` | ¿Hay dominios activos que imitan al mío? |
+| `securitytxt` | ¿Hay un contacto para reportar fallas? |
 
- 1) IP geolocation
- 2) WHOIS de dominio
- 3) DNS lookup
- 4) Ver mi IP pública
- 5) Fuzz de subdominios
- 6) Port scanner
- 7) HTTP headers
- 8) Certificado SSL
- 9) Reverse DNS
-10) Fuzz de directorios
-11) Registros DNS
-12) Security Headers
-13) HTTP OPTIONS
-14) Fingerprint
-15) robots.txt / sitemap.xml
-16) Buscar CVEs
-17) Identificar Hash
-18) Shodan InternetDB
-19) ASN Lookup
-20) CORS Check
-21) Auditoría de Cookies
-22) Detección WAF/CDN
-23) Wayback Machine
-24) JS Endpoint Scraper
-25) Traceroute
+Además: geolocalización, WHOIS, DNS, ASN, puertos, SSL, traceroute, headers, CORS, cookies, WAF, tecnologías, robots/sitemap, endpoints JS, subdominios, directorios, Wayback, CVEs, hashes y Shodan InternetDB.
 
-0) Salir
+## ⌨️ Uso por comandos
+
+```bash
+python main.py --help
+python main.py secheaders ejemplo.com
+python main.py report ejemplo.com --formato pdf
+python main.py report ejemplo.com --discord
+python main.py config formato_reporte pdf
+python main.py update
 ```
 
----
+El reporte completo (`report`) no incluye escaneo de puertos ni búsqueda por fuerza bruta.
 
-## 📦 Dependencias
+## 🔔 Discord
 
-Algunos módulos utilizan librerías y APIs públicas como:
+En el menú, `a` → `discord_webhook` y pegá **tu** webhook. Después elegí `discord_envio`: `nunca`, `preguntar` o `siempre`. Se envían reportes MD o PDF.
 
-- requests
-- dnspython
-- python-whois
-- socket
-- ssl
-- ipwhois
-- Shodan InternetDB
-- Wayback Machine
-- APIs públicas de OSINT
+El webhook está vacío por defecto y se guarda en `~/.bliss-toolkit/settings.json`, fuera del repositorio. No lo compartas.
 
----
+## ⚙️ Ajustes
 
-## ⚠️ Descargo de responsabilidad
+| Ajuste | Valores |
+|---|---|
+| `formato_reporte` | `md`, `pdf`, `json` |
+| `carpeta_reportes` | cualquier carpeta |
+| `actualizaciones` | `auto`, `preguntar`, `no` |
+| `limite_busqueda` | 1 a 5000 (subdominios y directorios) |
+| `colores` | `si`, `no` (también respeta `NO_COLOR`) |
+| `modo_simple` | `si` quita adornos, útil con lectores de pantalla |
 
-El autor no se responsabiliza por el uso indebido de esta herramienta.
+## 🔄 Actualizaciones
 
-Todas las pruebas deben realizarse únicamente sobre sistemas propios o con autorización expresa del propietario.
+Al abrir el menú se busca una versión nueva en este repositorio y, en modo `auto`, se instala. Con git solo avanza si no tenés cambios locales; los forks no se tocan. Si lo bajaste como ZIP, compara el archivo `VERSION`.
 
----
+Actualizar implica ejecutar el código nuevo del repositorio. Si preferís revisarlo antes, usá `actualizaciones = no`.
+
+## 🧪 Tests
+
+```bash
+python -m unittest discover tests
+```
+
+## 🔒 Privacidad
+
+Varias funciones consultan servicios externos (ip-api, ipify, Shodan InternetDB, NVD, Wayback, GitHub), que reciben el objetivo consultado. ip-api se usa por HTTP, sin cifrar.
 
 ## 📄 Licencia
 
-Este proyecto se distribuye bajo la licencia MIT.
+MIT. El autor no se responsabiliza por el uso indebido.
