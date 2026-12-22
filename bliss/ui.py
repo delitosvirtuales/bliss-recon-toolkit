@@ -29,22 +29,52 @@ def setup(cfg):
     sys.stdout = ColorOut(real) if use else real
 
 
+LOGO = ("█▀▄ █   █ █▀▀ █▀▀",
+        "█▀▄ █   █ ▀▀█ ▀▀█",
+        "▀▀  ▀▀▀ ▀ ▀▀▀ ▀▀▀")
+GRADIENT = (51, 75, 135)          # cian -> violeta
+CATEGORY_COLORS = (45, 78, 214, 176)
+WIDTH = 40
+
+
+def paint(text, color, bold=False):
+    """Colorea solo si los colores estan activos."""
+    if not isinstance(sys.stdout, ColorOut):
+        return text
+    return f"\033[{'1;' if bold else ''}38;5;{color}m{text}\033[0m"
+
+
 def header(cfg, version):
     if cfg["modo_simple"]:
         print(f"Bliss Recon Toolkit {version}")
-    else:
-        print(f"\n╔{'═' * 38}╗\n║{'BLISS  ·  recon toolkit ' + version:^38}║\n╚{'═' * 38}╝")
-    print("Usa esto solo en sistemas propios o con autorizacion.")
-    print("*** Prueba de actualizacion OK ***")
+        print("Usa esto solo en sistemas propios o con autorizacion.")
+        return
+    print()
+    for line, color in zip(LOGO, GRADIENT):
+        print("  " + paint(line, color, True))
+    print("  " + paint("recon toolkit", 250) + paint(f"  v{version}", 141))
+    print(paint("━" * WIDTH, 61))
+    print(paint("  Solo sistemas propios o autorizados.", 244))
 
 
-def menu(tools):
-    category = None
+def menu(tools, simple=False):
+    colors = iter(CATEGORY_COLORS * 2)
+    category, color = None, 45
     for number, tool in enumerate(tools, 1):
         if tool.category != category:
-            category = tool.category
-            print(f"\n{category.upper()}")
-        print(f" {number:>2}) {tool.title}")
-    print("\n  r) Reporte completo   a) Ajustes")
-    print("  u) Buscar actualizaciones   0) Salir")
-    print("  Tambien podes escribir una palabra para buscar. '?5' explica la opcion 5.")
+            category, color = tool.category, next(colors)
+            title = category.upper()
+            if simple:
+                print(f"\n{title}")
+            else:
+                line = "─" * max(2, WIDTH - len(title) - 4)
+                print(f"\n{paint('▌', color)} {paint(title, color, True)} {paint(line, 238)}")
+        print(f"  {paint(f'{number:>2}', color, True)}  {tool.title}")
+    print()
+    if not simple:
+        print(paint("━" * WIDTH, 61))
+    for key, label in (("r", "Reporte completo"), ("a", "Ajustes"),
+                       ("u", "Buscar actualizaciones"), ("0", "Salir")):
+        print(f"  {paint(f'{key:>2}', 141, True)}  {label}")
+    print(paint("  Escribi una palabra para buscar.", 244))
+    print(paint("  ?5 explica la opcion 5.", 244))

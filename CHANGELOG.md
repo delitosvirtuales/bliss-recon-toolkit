@@ -1,5 +1,8 @@
 # Cambios
 
+## 2.2.0
+- Menú nuevo con logo y colores.
+
 ## 2.1.1
 - Cambio de prueba del actualizador.
 

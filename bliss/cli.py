@@ -127,8 +127,8 @@ def interactive():
         cfg = config.load()
         ui.setup(cfg)
         ui.header(cfg, updater.version())
-        ui.menu(TOOLS)
-        op = input("\n> ").strip().lower()
+        ui.menu(TOOLS, cfg["modo_simple"])
+        op = input("\n" + ui.paint("bliss ❯ ", 51, True)).strip().lower()
         if op == "0":
             print("Chau.")
             return
